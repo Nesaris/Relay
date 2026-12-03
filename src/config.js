@@ -1,9 +1,11 @@
 // Configuration de Relay, lue et validée une fois au démarrage. Les variables
 // SOCLE_* (comptes, relais, clé maîtresse) sont lues par le socle. Une valeur
 // invalide arrête le processus avec la liste complète des erreurs.
+import fs from 'node:fs';
 import { lireConfig } from '../socle/src/index.js';
 
-export const VERSION = '2.6.3';
+// La version est celle de package.json : un seul endroit à changer.
+export const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 export const SPEC_RELAY = {
     port: { env: 'PORT', type: 'entier', min: 0, max: 65535, defaut: 8095 },

@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.6.5",
+    "date": "2026-12-04",
+    "points": [
+      "La version affichée suit désormais package.json : la 2.6.4 s’annonçait encore en 2.6.3."
+    ]
+  },
+  {
     "version": "2.6.4",
     "date": "2026-12-04",
     "points": [
