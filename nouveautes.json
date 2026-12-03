@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.6.4",
+    "date": "2026-12-04",
+    "points": [
+      "Caddy compilé avec Go 1.27.4 et ses dépendances corrigées (réseau, compression, OpenTelemetry 1.47) : plus aucune faille corrigeable dans l’image, même de gravité moyenne."
+    ]
+  },
+  {
     "version": "2.6.3",
     "date": "2026-11-27",
     "points": [

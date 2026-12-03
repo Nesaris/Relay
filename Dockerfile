@@ -9,31 +9,32 @@
 # Image de base épinglée par empreinte (index multi-architecture amd64 +
 # arm64) : une étiquette peut être déplacée, une empreinte non.
 ARG NODE_IMAGE=node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
-# L'image de construction de Caddy aussi, et le module DNS à sa version.
-ARG CADDY_BUILDER=caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37
+# La chaîne Go qui compile Caddy, épinglée elle aussi.
+ARG GO_IMAGE=golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
 
 # Caddy et son module DNS Cloudflare (certificats Let's Encrypt par le défi
 # DNS, pour les noms locaux d'un domaine chez Cloudflare), compilés depuis les
-# sources par xcaddy, avec l'image de construction officielle de Caddy (la
-# méthode documentée pour ajouter un module). Chaque module Go téléchargé est
-# contrôlé par go.sum et la base de sommes publique (sum.golang.org) : un code
-# modifié en route ne compile pas. Binaire statique, posé seul sur une image vide.
-FROM ${CADDY_BUILDER} AS caddy-binaire
-ARG CF_DNS_MODULE=github.com/caddy-dns/cloudflare@v0.2.4
-# Dépendances dont la version corrigée n'est pas encore celle de Caddy : forcées
-# ici (sommes vérifiées comme le reste), à retirer quand Caddy les reprend.
-ARG CADDY_REMPLACEMENTS="--replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2 --replace golang.org/x/net=golang.org/x/net@v0.62.0"
-# XCADDY_SETCAP=0 : l'image de construction pose sinon une capacité de fichier
-# (cap_net_bind_service) sur le binaire, et le noyau refuse alors de le lancer
-# sous no-new-privileges (« exec /caddy: operation not permitted »). Les ports
-# 80 et 443 s'ouvrent par le sysctl du conteneur, sans capacité. install(1)
-# recopie le binaire sans ses attributs étendus : aucune capacité ne passe.
-ENV CGO_ENABLED=0 GOSUMDB=sum.golang.org XCADDY_SETCAP=0
+# sources avec la dernière chaîne Go. Chaque module téléchargé est contrôlé par
+# go.sum et la base de sommes publique (sum.golang.org) : un code modifié en
+# route ne compile pas. Les dépendances dont la version corrigée n'est pas
+# encore celle de Caddy montent ici, à une version fixée (à retirer quand Caddy
+# les reprend). Binaire statique, posé seul sur une image vide.
+FROM ${GO_IMAGE} AS caddy-binaire
+ARG CADDY_VERSION=v2.11.9
+ARG CF_DNS_VERSION=v0.2.4
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=mod GOSUMDB=sum.golang.org
+WORKDIR /src
+COPY caddy/main.go ./
 RUN set -eu; \
-    xcaddy build --output /tmp/caddy-construit --with "${CF_DNS_MODULE}" ${CADDY_REMPLACEMENTS}; \
-    install -m 0755 /tmp/caddy-construit /usr/local/bin/caddy; \
+    go mod init relay/caddy; \
+    go get github.com/caddyserver/caddy/v2@${CADDY_VERSION} github.com/caddy-dns/cloudflare@${CF_DNS_VERSION}; \
+    go get golang.org/x/net@v0.62.0 github.com/klauspost/compress@v1.20.2 \
+      go.opentelemetry.io/otel@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
+      go.opentelemetry.io/otel/sdk/log@v1.47.0; \
+    go mod tidy; \
+    go build -trimpath -ldflags "-s -w" -o /usr/local/bin/caddy .; \
     /usr/local/bin/caddy list-modules | grep -qx 'dns.providers.cloudflare'; \
-    /usr/local/bin/caddy list-modules --versions | grep 'dns.providers.cloudflare' || true; \
+    go version -m /usr/local/bin/caddy | grep -E "caddy/v2 |caddy-dns/cloudflare|x/net|klauspost/compress|otel/sdk |^/usr"; \
     mkdir -p /racine/data /racine/config /racine/run/caddy /racine/tmp; \
     chown -R 10002:10002 /racine/data /racine/config /racine/run/caddy; chmod 755 /racine/run/caddy; chmod 1777 /racine/tmp
 
