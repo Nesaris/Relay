@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "id": "relay",
   "name": "Relay",
-  "version": "2.6.5",
+  "version": "2.7.0",
   "description": "Un nom par service : domaines Cloudflare sans rien sur les appareils, home.arpa par son résolveur, tunnel, santé. Ajoute la page Connexions au Hub.",
   "icon": "globe",
   "repository": "https://github.com/CodexX64/relay",
@@ -70,7 +70,7 @@
       "key": "IMAGE_TAG",
       "label": "Version de l'image",
       "type": "string",
-      "default": "2.6.5",
+      "default": "2.7.0",
       "help": "Étiquette des images relay et relay-caddy.",
       "advanced": true
     },
@@ -274,6 +274,14 @@
       "type": "string",
       "default": "",
       "advanced": true
+    },
+    {
+      "key": "SOCLE_SUPPORT",
+      "label": "Formulaire pour signaler un problème",
+      "type": "string",
+      "default": "",
+      "advanced": true,
+      "help": "Une adresse https:// : la page Sécurité de chaque compte y renvoie, avec le nom et la version du service. Vide : le Hub pose le sien (Réglages → Signalement), sinon aucun lien."
     }
   ],
   "api": {
