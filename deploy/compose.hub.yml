@@ -109,7 +109,7 @@ services:
       SOCLE_JETON_ADMIN_HUB: "{{config.HUB_ADMIN_TOKEN}}"
       SOCLE_PROXYS: "{{config.SOCLE_PROXYS}}"
       SOCLE_ORIGINES: "{{config.SOCLE_ORIGINES}}"
-      SOCLE_THEME: "{{hub.theme}}"
+      SOCLE_THEME: "{{hub.apparence}}"
       SOCLE_DISPOSITION: "{{hub.disposition}}"
       SOCLE_SUPPORT: "{{config.SOCLE_SUPPORT}}"
       SOCLE_URL_PUBLIQUE: "{{config.SOCLE_URL_PUBLIQUE}}"
