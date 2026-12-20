@@ -8,9 +8,9 @@
 #   relay-dns    : dnsmasq, pour que les noms servis par Relay mènent ici.
 # Image de base épinglée par empreinte (index multi-architecture amd64 +
 # arm64) : une étiquette peut être déplacée, une empreinte non.
-ARG NODE_IMAGE=node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+ARG NODE_IMAGE=node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 # La chaîne Go qui compile Caddy, épinglée elle aussi.
-ARG GO_IMAGE=golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+ARG GO_IMAGE=golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
 
 # Caddy et son module DNS Cloudflare (certificats Let's Encrypt par le défi
 # DNS, pour les noms locaux d'un domaine chez Cloudflare), compilés depuis les
@@ -28,7 +28,7 @@ COPY caddy/main.go ./
 RUN set -eu; \
     go mod init relay/caddy; \
     go get github.com/caddyserver/caddy/v2@${CADDY_VERSION} github.com/caddy-dns/cloudflare@${CF_DNS_VERSION}; \
-    go get golang.org/x/net@v0.62.0 github.com/klauspost/compress@v1.20.2 \
+    go get golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2 \
       go.opentelemetry.io/otel@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/trace@v1.47.0 \
       go.opentelemetry.io/otel/sdk/log@v1.47.0; \
     go mod tidy; \
